@@ -1254,7 +1254,7 @@
       <div class="container">
         <div class="hero-kicker">Empirical Study &bull; &gt;10M LLM Calls &bull; 400K CPU Hours &bull; arXiv:2611.23068</div>
         <h1 class="apple-title">The Resolution Hypothesis</h1>
-        <p class="apple-sub">Agents already propose <strong>real improvements</strong>.<br />Evolution stalls because evaluators are <strong>flipping coins</strong>.</p>
+        <p class="apple-sub">Agents already propose <strong>real improvements</strong>.<br />Noisy evaluations act as a <strong>high-pass filter</strong>, drowning out real gains while letting only evaluation shortcuts pass.</p>
 
         <div class="hero-authors">
           <div class="names">
@@ -1264,6 +1264,8 @@
             <span>Kuang Yan<sup>2</sup></span>
             <span>Heng Lin<sup>2</sup></span>
             <span>Xinang Xu<sup>2</sup></span>
+            <span>Yuan Luo<sup>4</sup></span>
+            <span>Yueting Wang<sup>1</sup></span>
             <span>Yexin Li<sup>3</sup></span>
             <span>Ruo Shan<sup>2</sup></span>
             <span>Kan Ren<sup>1,&dagger;</sup></span>
@@ -1272,6 +1274,7 @@
             <span><sup>1</sup> ShanghaiTech University</span>
             <span><sup>2</sup> ByteDance, China</span>
             <span><sup>3</sup> BIGAI</span>
+            <span><sup>4</sup> SUSTech</span>
           </div>
           <div class="notes">* Equal contribution &middot; &dagger; Corresponding: <a href="mailto:zengyh2025@shanghaitech.edu.cn">zengyh2025@shanghaitech.edu.cn</a>, <a href="mailto:renkan@shanghaitech.edu.cn">renkan@shanghaitech.edu.cn</a></div>
         </div>
@@ -1307,7 +1310,7 @@
           <div class="hl-eyebrow">Highlight 02 &middot; Identification Fails</div>
           <div class="hl-giant">49.7%</div>
           <h2 class="hl-head">Evaluators just flip coins.</h2>
-          <p class="hl-one">Execution gates (<code>49.7%</code>) and LLM judges (<code>45.4%&ndash;49.0%</code>) pick no better than chance&mdash;turning training gains into test drops.</p>
+          <p class="hl-one">Execution gates (<code>49.7%</code>) and LLM judges (<code>45.4%&ndash;49.0%</code>) pick no better than chance, while conservative paired gates stall at initialization (<code>47/71</code> HarnessLens runs).</p>
         </div>
       </div>
 
@@ -1545,7 +1548,7 @@
             <ul class="row-list">
               <li><span class="rl">Why</span><div class="rc"><p><strong>We audit the measurement instrument, not the ambition of self-improving agents.</strong> Method rankings flip across studies, so we ask a foundational question: when an agent edits its prompts, skills, or harness, can standard evaluation reliably tell a true improvement from a lucky run?</p></div></li>
               <li><span class="rl">Core conclusion</span><div class="rc"><p class="thesis-line">The bottleneck is <strong>identifying</strong> true improvements under noise&mdash;not <strong>proposing</strong> them.</p></div></li>
-              <li><span class="rl">Intuition</span><div class="rc"><div class="eq"><span class="mth"><span class="up">Var</span>(&Ycirc;) = &sigma;<sup>2</sup> + &tau;<sup>2</sup></span></div><p><strong>Frozen-weight edits act through noisy multi-turn rollouts.</strong> Rollout noise (&sigma;&sup2;) and run-to-run drift (&tau;&sup2;) set an evaluation resolution floor; when gains sit below it, greedy acceptance harvests luck instead of better skills.</p></div></li>
+              <li><span class="rl">Intuition</span><div class="rc"><div class="eq"><span class="mth"><span class="up">Var</span>(&Ycirc;) = &sigma;<sup>2</sup> + &tau;<sup>2</sup></span></div><p><strong>Frozen-weight edits act through noisy multi-turn rollouts.</strong> Rollout noise (&sigma;&sup2;) and run-to-run drift (&tau;&sup2;) set an evaluation resolution floor that acts as a high-pass filter. Below this floor, greedy acceptance drifts on luck, conservative paired gates stall at initialization (47/71 HarnessLens runs), and only benchmark-wide shortcuts clear the noise.</p></div></li>
               <li><span class="rl">Not claiming</span><div class="rc">
                 <p style="margin-bottom:8px;"><strong>We are not rejecting agent evolution or questioning prior researchers' good faith.</strong> Proposers work, and even shortcuts confirm that evolution optimizes whatever signal clears the noise floor. Progress calls for four shifts:</p>
                 <ul class="micro">
@@ -1618,7 +1621,7 @@
               <li><span class="n">01</span><div><h4>Single-run rankings rest on luck.</h4><p>Across 171 results in 9 papers, the 3.4 pp median margin sits below single-run SD on &gt;60% of pairs; best-of-4 accuracy on Terminal-Bench is 33% (random 25%).</p></div></li>
               <li><span class="n">02</span><div><h4>Reported 10&ndash;40 pp gains reflect evaluation shortcuts.</h4><p>Auditing 12 benchmarks &times; 3 models, a one-sentence rule recovers a median 90% of gains &gt;3 pp; repairing the evaluation drops gains from 17.6 to 0.8 pp.</p></div></li>
               <li><span class="n">03</span><div><h4>Proposers find real gains; selectors sit at chance.</h4><p>Quality@100 reaches 61.8% (+3.4 pp over null; shared skills span &gt;15 pp), while 1-rollout (49.7%), 2-rollout (48.6%), and LLM judges (45.4%&ndash;49.0%) sit near 50%.</p></div></li>
-              <li><span class="n">04</span><div><h4>Greedy selection errors accumulate across rounds.</h4><p>In-loop validation rises +6.9 to +9.0 pp while 8&times; validation re-evaluation shifts +0.35 to &minus;3.21 pp, and <span class="mth"><span class="mth">&tau;&#770;</span><sup>2</sup></span> grows to 4.2&ndash;24.5 pp&sup2;.</p></div></li>
+              <li><span class="n">04</span><div><h4>Selection rules cannot beat the noise floor.</h4><p>Greedy acceptance pushes in-loop validation up +6.9 to +9.0 pp while 8&times; re-evaluation stays at +0.35 to &minus;3.21 pp (<span class="mth">&tau;&#770;<sup>2</sup></span> grows to 4.2&ndash;24.5 pp&sup2;), and conservative paired gates stall at initialization (47/71 HarnessLens runs). Raising resolution directly with 16&times; validation restores real gains (best run 64.8% &rarr; 72.7%).</p></div></li>
             </ol>
             <div class="bridge">
               <span>Skeptical about shortcut claims, selection budgets, or whether this is just &ldquo;common sense&rdquo;? Read our direct responses next.</span>
@@ -1645,7 +1648,18 @@
               <div class="ans"><p><strong>Neither&mdash;proposers genuinely work, and prior results reflect an unmeasured noise floor rather than bad faith.</strong> Tested proposers produce real held-out improvements (Quality@100 reaches 61.8%), and single-run reporting became standard before rollout variance (Var(&Ycirc;) = &sigma;&sup2; + &tau;&sup2;) was quantified.</p></div>
             </details>
             <details>
-              <summary><span class="q">Q02</span><span>High variance makes it hard to iterate or identify improvements&mdash;isn't that just common sense?</span><span class="pm"></span></summary>
+              <summary><span class="q">Q02</span><span>How is this different from prior &ldquo;noisy selection&rdquo; or &ldquo;benchmark variance&rdquo; papers (e.g., PACE, Ye et al., Shang et al.)? Can't stricter acceptance gates fix it?</span><span class="pm"></span></summary>
+              <div class="ans">
+                <p><strong>Those studies treat noisy selection mainly as an acceptance-rule problem or document benchmark variance. We isolate evaluation resolution as a measurement limit of the feedback signal itself.</strong></p>
+                <ul>
+                  <li><strong>Tightening gates cannot beat low resolution:</strong> greedy selectors drift via false commits, trajectory LLM judges add independent reading noise (45.4%&ndash;49.0%), and conservative paired gates under the same coarse signal stall at initialization (HarnessLens returns its initial harness in 47 of 71 runs under repaired evaluations).</li>
+                  <li><strong>Decoupled pools prove proposal works:</strong> even a minimal proposer already generates cross-task skills worth up to +11.4 pp, confirming the bottleneck is identification rather than generation.</li>
+                  <li><strong>One high-pass filter explains three puzzles, confirmed causally:</strong> the same resolution floor explains why genuine evolution stalls, why runs diverge to flip rankings, and why 10&ndash;40 pp jumps overwhelmingly exploit shortcuts (17.6 &rarr; 0.8 pp after repair). Directly raising resolution via 16&times; validation restores gains (64.8% &rarr; 72.7%), motivating cheaper low-variance process diagnostics (13&times;&ndash;57&times; less noise).</li>
+                </ul>
+              </div>
+            </details>
+            <details>
+              <summary><span class="q">Q03</span><span>High variance makes it hard to iterate or identify improvements&mdash;isn't that just common sense?</span><span class="pm"></span></summary>
               <div class="ans">
                 <p><strong>In principle, yes&mdash;yet in practice the community has operated on the opposite premise, and the severity is surprising.</strong></p>
                 <ul>
@@ -1656,19 +1670,19 @@
               </div>
             </details>
             <details>
-              <summary><span class="q">Q03</span><span>Our method achieved +20&ndash;40 pp on a published benchmark&mdash;why call that an evaluation shortcut?</span><span class="pm"></span></summary>
+              <summary><span class="q">Q04</span><span>Our method achieved +20&ndash;40 pp on a published benchmark&mdash;why call that an evaluation shortcut?</span><span class="pm"></span></summary>
               <div class="ans"><p><strong>Finding a +20&ndash;40 pp lever is real optimization, but it reflects a benchmark-wide convention rather than fine-grained task skills.</strong> Under frozen weights, one global rule&mdash;like matching a strict parser or benchmark variant&mdash;lifts most tasks at once (one sentence recovers a median 90% of gains &gt;3 pp). After evaluation repair, median gains drop from 17.6 to 0.8 pp.</p></div>
             </details>
             <details>
-              <summary><span class="q">Q04</span><span>What about Meta-Harness, AHE, ReasoningBank, GEPA, or SkillOpt&mdash;are all 7 methods equally affected?</span><span class="pm"></span></summary>
+              <summary><span class="q">Q05</span><span>What about Meta-Harness, AHE, ReasoningBank, GEPA, or SkillOpt&mdash;are all 7 methods equally affected?</span><span class="pm"></span></summary>
               <div class="ans"><p><strong>The bottleneck is shared across both text-artifact and harness families whenever step gains fall below resolution.</strong> Across 4 text methods (GEPA, SkillOpt-Lite, Trace2Skill, ReasoningBank) and 3 harness methods (HarnessLens, Meta-Harness, AHE) on 6 models (150 configs), no single proposer is singled out&mdash;all hit sparse terminal feedback when ranking +1&ndash;3 pp refinements.</p></div>
             </details>
             <details>
-              <summary><span class="q">Q05</span><span>Why test 1&ndash;2 rollouts or LLM judges? Wouldn't averaging more rollouts fix selection?</span><span class="pm"></span></summary>
+              <summary><span class="q">Q06</span><span>Why test 1&ndash;2 rollouts or LLM judges? Wouldn't averaging more rollouts fix selection?</span><span class="pm"></span></summary>
               <div class="ans"><p><strong>Standard loops use 1&ndash;2 rollouts to stay tractable; scaling to 16&times; validation helps, at 16&times; inner-loop cost.</strong> Under standard budgets, execution (49.7% / 48.6%) and LLM judges (45.4%&ndash;49.0%) sit near a coin flip. Raising validation to 16&times; lifts mean test score 61.4% &rarr; 64.4% and best run 64.8% &rarr; 72.7%, motivating cheaper low-variance diagnostics.</p></div>
             </details>
             <details>
-              <summary><span class="q">Q06</span><span>Isn't Quality@K rising with K just the &ldquo;winner's curse&rdquo; over noisy scores?</span><span class="pm"></span></summary>
+              <summary><span class="q">Q07</span><span>Isn't Quality@K rising with K just the &ldquo;winner's curse&rdquo; over noisy scores?</span><span class="pm"></span></summary>
               <div class="ans">
                 <ul>
                   <li><strong>Equal-Quality Null:</strong> subtracts out the exact max-of-<em>K</em> curve expected if all 100 skills shared identical true quality.</li>
@@ -1678,15 +1692,15 @@
               </div>
             </details>
             <details>
-              <summary><span class="q">Q07</span><span>Deterministic program evolution (e.g., KernelAgent, AlphaEvolve, ARC-AGI) compounds steadily&mdash;does that contradict you?</span><span class="pm"></span></summary>
+              <summary><span class="q">Q08</span><span>Deterministic program evolution (e.g., KernelAgent, AlphaEvolve, ARC-AGI) compounds steadily&mdash;does that contradict you?</span><span class="pm"></span></summary>
               <div class="ans"><p><strong>It supports the Resolution Hypothesis by structurally reducing evaluation noise.</strong> Evolving task-specific code enables cheap parallel re-evaluation of deterministic programs and richer runtime diagnostics, allowing incremental gains to clear resolution&mdash;unlike frozen-weight text/harness edits scored by stochastic multi-turn rollouts.</p></div>
             </details>
             <details>
-              <summary><span class="q">Q08</span><span>Will stronger frontier models naturally solve evaluation resolution?</span><span class="pm"></span></summary>
+              <summary><span class="q">Q09</span><span>Will stronger frontier models naturally solve evaluation resolution?</span><span class="pm"></span></summary>
               <div class="ans"><p><strong>Across 6 models up to Kimi-K3, GLM-5.2, GPT-5.6, and DeepSeek-V4-Flash, noise shrinks mainly where benchmarks saturate.</strong> On ALFWorld, stronger models show lower noise only near the ceiling where little headroom remains. On unsaturated Terminal-Bench, median evaluation noise stays around 3.5&ndash;4.0 pp across model tiers.</p></div>
             </details>
             <details>
-              <summary><span class="q">Q09</span><span>What should benchmark authors, method builders, and reviewers do differently now?</span><span class="pm"></span></summary>
+              <summary><span class="q">Q10</span><span>What should benchmark authors, method builders, and reviewers do differently now?</span><span class="pm"></span></summary>
               <div class="ans">
                 <ul>
                   <li><strong>Report <span class="mth">&sigma;&#770;</span> and <span class="mth">&tau;&#770;</span>:</strong> publish evaluation noise and run-to-run variance alongside point scores.</li>
@@ -2006,7 +2020,7 @@
             <button class="btn" id="copy-bib-btn" onclick="copyBibtex(event)">Copy</button>
 <pre id="bibtex-code">@article{zeng2026resolution,
   title={The Resolution Hypothesis: Agent Evolution's Key Is Identifying Improvements},
-  author={Zeng, Yuanhao and Lan, Shaocheng and Lu, Ao and Yan, Kuang and Lin, Heng and Xu, Xinang and Li, Yexin and Shan, Ruo and Ren, Kan},
+  author={Zeng, Yuanhao and Lan, Shaocheng and Lu, Ao and Yan, Kuang and Lin, Heng and Xu, Xinang and Luo, Yuan and Wang, Yueting and Li, Yexin and Shan, Ruo and Ren, Kan},
   journal={arXiv preprint arXiv:2611.23068},
   url={https://arxiv.org/abs/2611.23068},
   year={2026}

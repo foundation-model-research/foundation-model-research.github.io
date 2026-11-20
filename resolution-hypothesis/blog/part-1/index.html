@@ -91,6 +91,7 @@
 <p>我们可以用一个很直观的物理图景来类比（图 1a）：假设你在浓雾笼罩的山区爬山，提议器决定了你每迈出一步的真实高度差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi></mrow></math>（比如 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0002B;</mo><mn>1</mn></mrow></math> 米或 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></math> 米），而评估系统则是你手里那块带有测量误差的海拔表（比如随机抖动 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x000B1;</mi><mn>5</mn></mrow></math> 米）。<strong>当单步的真实改进 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi></mrow></math> 小于海拔表的测量误差时，你看表选路就和抛硬币没两样了。</strong></p>
 <p>如果把一套评估流水线能够从噪声中可靠分辨出来的“最小真实改进量”定义为它的<strong>分辨率（Resolution）</strong>，那么我们在实验中观察到的诸多怪象，都可以归结为一个简单的假说——<strong>分辨率假说（The Resolution Hypothesis）</strong>：</p>
 <p><strong>Agent 自进化的瓶颈，不在于模型无法提议（Propose）出更好的产物，而在于评估系统的分辨率不足以识别（Identify）它们。</strong></p>
+<p>值得先说明的是，这和“评测存在噪声、需要加严统计门控（如 PACE 等 pre-commit gating 思路）”并不是同一回事。我们在这三篇连载中要展示的核心机制，是反馈信号本身的<strong>测量分辨率下限</strong>。它像一台<strong>高通滤波器</strong>：低于分辨率的真实细微提升会被噪声淹没，不管把选择规则改得更贪心（导致误接受漂移）还是更保守（导致原地停滞），都无法凭空恢复信号；只有幅度大到足以刺穿噪声的改动才能活下来，而这恰好解释了为什么社区一边在硬核任务上停滞、榜单反复翻车，一边又在部分基准上频现 +20 至 +40 分的评测捷径。</p>
 <hr />
 <h3>两个正交的方差分量</h3>
 <p>既然怀疑是分辨率不够，我们就需要把评估分数的噪声严格算出来。</p>
