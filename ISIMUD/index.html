@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ISIMUD · Time Series Captioning and Generation | ICLR 2027</title>
+  <meta name="description" content="Explore how ISIMUD translates between time series and natural language using a shared diffusion model. Interactive paper examples, architecture, data and evaluation.">
+  <meta property="og:title" content="ISIMUD · A Unified Diffusion Model for Time Series Captioning and Generation">
+  <meta property="og:image" content="https://mldi.group/ISIMUD/assets/Framework.webp">
+  <link rel="icon" href="assets/isimud.webp">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="examples.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body id="top">
+  <header><nav class="wrap" aria-label="Project">
+    <a href="#top" class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M1 16h6l4-9 6 21L23 3l5 20 4-7h7"/></svg> ISIMUD</a>
+    <div class="links"><a href="#examples">Examples</a><a href="#method">Method</a><a href="#dataset">Dataset</a><a href="#results">Results</a><a href="#citation">Citation</a></div>
+    <a class="repo" href="https://github.com/genius77777/ISIMUD">GitHub ↗</a>
+  </nav></header>
+  <main>
+    <div class="hero"><div class="wrap intro">
+      <div class="title">
+        <div class="label venue">ICLR 2027</div>
+        <h1>ISIMUD<span>:</span> <small>A Unified Diffusion Model for <em>Time Series Captioning</em> and <em>Generation</em></small></h1>
+        <p class="authors"><span>Shuqi Gu</span> · <span>Yongxiang Zhao</span> · <span>Kun Feng</span> · <span>Yuchen Fang</span><span class="divider"> · </span><br><span>Xingyu Lu</span> · <span>Lintao Ma</span> · <span>Kan Ren</span></p>
+        <div class="actions">
+          <a class="primary" href="https://openreview.net/forum?id=t6AXbabKFG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></svg>Read paper ↗</a>
+          <a href="https://github.com/genius77777/ISIMUD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code</a>
+          <a href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l14-9z"/></svg>Video</a>
+        </div>
+      </div>
+      <div class="art">
+        <svg viewBox="-300 -250 600 500" aria-hidden="true">
+          <circle r="211"/><circle r="199" stroke-width="12" stroke-dasharray="1 5.25"/><circle r="187"/><circle r="162" stroke-dasharray="3 6"/>
+          <path d="M0-224V222M-235 0H235M-150-150 150 150M-150 150 150-150" opacity=".38"/>
+          <g id="waves"></g>
+          <path fill="currentColor" d="M-212-15l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM212-15l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+        </svg>
+        <img src="assets/isimud.webp" width="664" height="899" alt="Two faces of Isimud, representing the two directions between time series and language.">
+      </div>
+    </div></div>
+    <section class="wrap" id="video" aria-labelledby="video-title">
+      <div class="film-heading"><h2 id="video-title" class="label">Project video</h2><span>English · 1:46</span></div>
+      <video controls playsinline preload="none" poster="assets/poster.webp" width="1920" height="1080" aria-label="ISIMUD project overview with English text">
+        <source src="assets/isimud.mp4?v=6" type="video/mp4">
+        <a href="assets/isimud.mp4?v=6">Watch the ISIMUD project video</a>
+      </video>
+    </section>
+    <section class="wrap" id="examples">
+      <div class="section-head"><div><div class="label">01 / Paper examples</div><h2>From signals to words, <i>and back.</i></h2></div>
+        <div class="switch" id="tasks" role="group" aria-label="Task"><button aria-pressed="true">Captioning</button><button aria-pressed="false">Generation</button></div>
+      </div>
+      <div class="lab">
+        <div class="controls"><strong id="sample" aria-live="polite"></strong><div><button id="prev" aria-label="Previous example">←</button><span id="count"></span><button id="next" aria-label="Next example">→</button></div></div>
+        <div class="pair">
+          <div class="signal"><div class="label" id="signal-label"></div>
+            <svg viewBox="-4 -9 508 163" role="img" aria-labelledby="sample signal-label"><polyline id="reference"/><polyline id="trace"/></svg>
+            <div id="scales" hidden><span>Dashed: ground truth</span><div class="switch" role="group" aria-label="Generation scale"><button>Coarse</button><button>Medium</button><button>Fine</button></div></div>
+          </div>
+          <div class="language"><div class="label" id="text-label"></div><p id="description"></p></div>
+        </div>
+      </div>
+      <p class="note">Recorded examples from the paper’s case studies. Curves are redrawn from the figures, without absolute units.</p>
+    </section>
+    <section class="wrap" id="method">
+      <div class="label">02 / Method</div><h2>One backbone, two kinds of diffusion.</h2>
+      <p class="lead">A caption describes a signal. A signal can also be a sample from the possibilities described by a caption. ISIMUD learns both directions from the same pairs by changing which modality it masks during training.</p>
+      <div class="columns">
+        <figure><a href="assets/UnifiedArch.webp"><img loading="lazy" src="assets/UnifiedArch.webp" alt="Text and time series encoders feed shared Transformer blocks with task-specific attention masks."></a><figcaption>Shared Transformer and attention masks ↗</figcaption></figure>
+        <div><h3>Time series → text</h3><p>Given the observed series, the model starts each new block of text with masked tokens. Discrete diffusion fills them in over several steps, using the series and earlier blocks as context.</p>
+        <h3>Text → time series</h3><p>Given a caption, continuous flow matching turns noise into a numerical signal. The model first generates a coarse shape, then conditions finer scales on earlier predictions to recover local detail.</p></div>
+      </div>
+      <details><summary>See the semi-autoregressive inference process</summary><a href="assets/SemiAR_inference.webp"><img loading="lazy" src="assets/SemiAR_inference.webp" alt="Next-block prediction for text and next-scale prediction for signals."></a></details>
+    </section>
+    <section id="dataset"><div class="wrap">
+      <div class="label">03 / Pretraining data</div><h2>Book-of-ISIMUD</h2>
+      <div class="stats"><div>~100M<span>time steps</span></div><div>16<span>real-world datasets</span></div><div>5<span>domains</span></div></div>
+      <p class="lead">A recurring peak can describe electricity demand or bike rentals. Book-of-ISIMUD pairs signals with descriptions of features that travel across domains: trend, periodicity, variability and outliers.</p>
+      <p>The corpus spans energy, transport, weather, health and finance. A Qwen3 describer drafts a caption for each series. A second agent checks the draft against numerical attributes extracted with <code>tsfresh</code> and revises inaccurate descriptions.</p>
+      <details><summary>View the full project overview</summary><a href="assets/Framework.webp"><img loading="lazy" src="assets/Framework.webp" alt="Book-of-ISIMUD, joint training and downstream applications."></a></details>
+    </div></section>
+    <section class="wrap" id="results">
+      <div class="label">04 / Evaluation</div><h2>How well does ISIMUD transfer?</h2>
+      <div id="findings" aria-live="polite">
+        <p class="lead">Without training on WeatherBench or Fox, ISIMUD achieved lower J-FTSD and higher CTTP than every full-shot generation baseline on both datasets.</p>
+        <p class="lead" hidden>On WeatherBench and Fox, zero-shot ISIMUD scored higher on both captioning metrics than the other zero-shot models and the full-shot TSLM baseline.</p>
+        <p class="lead" hidden>ISIMUD scored highest on CTTP across all five datasets. It also achieved the lowest J-FTSD on COVID Deaths and Favorita Transactions, while VerbalTS led on the other three.</p>
+        <p class="lead" hidden>ISIMUD led on both captioning metrics across all five datasets. On ERA5, its CTTP score reached 0.617, compared with 0.405 for the strongest baseline, TSLM.</p>
+      </div>
+      <div class="filters">
+        <div class="switch" role="group" aria-label="Benchmark task" id="benchmark-task"><button aria-pressed="true">Generation</button><button aria-pressed="false">Captioning</button></div>
+        <div class="switch" role="group" aria-label="ISIMUD evaluation setting" id="benchmark-setting"><button aria-pressed="true">Zero-shot</button><button aria-pressed="false">In-domain</button></div>
+      </div>
+      <div id="benchmarks" aria-live="polite">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Generation · Zero-shot comparison">
+          <table>
+            <thead>
+              <tr><th scope="col" rowspan="2">Model</th><th scope="col" rowspan="2">Setting</th><th scope="colgroup" colspan="2">WeatherBench</th><th scope="colgroup" colspan="2">Fox</th></tr>
+              <tr><th scope="col">J-FTSD ↓</th><th scope="col">CTTP ↑</th><th scope="col">J-FTSD ↓</th><th scope="col">CTTP ↑</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">T2S</th><td>Full-shot</td><td>1.825</td><td>0.380</td><td>2.104</td><td>0.265</td></tr>
+              <tr><th scope="row">Bridge</th><td>Full-shot</td><td>1.325</td><td>0.474</td><td>1.314</td><td>0.383</td></tr>
+              <tr><th scope="row">VerbalTS</th><td>Full-shot</td><td>1.176</td><td>0.472</td><td>1.134</td><td>0.472</td></tr>
+              <tr><th scope="row">DiffuSETS</th><td>Full-shot</td><td>1.319</td><td>0.456</td><td>1.364</td><td>0.485</td></tr>
+              <tr><th scope="row">Text2Motion</th><td>Full-shot</td><td>1.378</td><td>0.435</td><td>1.451</td><td>0.310</td></tr>
+              <tr><th scope="row">ISIMUD</th><td>Zero-shot</td><td><strong>0.972</strong></td><td><strong>0.490</strong></td><td><strong>1.096</strong></td><td><strong>0.501</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Captioning · Zero-shot comparison" hidden>
+          <table>
+            <thead>
+              <tr><th scope="col" rowspan="2">Model</th><th scope="col" rowspan="2">Setting</th><th scope="colgroup" colspan="2">WeatherBench</th><th scope="colgroup" colspan="2">Fox</th></tr>
+              <tr><th scope="col">ROUGE-L ↑</th><th scope="col">CTTP ↑</th><th scope="col">ROUGE-L ↑</th><th scope="col">CTTP ↑</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">TSLM</th><td>Full-shot</td><td>0.299</td><td>0.396</td><td>0.342</td><td>0.433</td></tr>
+              <tr><th scope="row">ChatTS</th><td>Zero-shot</td><td>0.280</td><td>0.307</td><td>0.290</td><td>0.140</td></tr>
+              <tr><th scope="row">ChatTime</th><td>Zero-shot</td><td>0.284</td><td>0.211</td><td>0.275</td><td>0.202</td></tr>
+              <tr><th scope="row">OpenTSLM</th><td>Zero-shot</td><td>0.131</td><td>0.147</td><td>0.142</td><td>0.087</td></tr>
+              <tr><th scope="row">ISIMUD</th><td>Zero-shot</td><td><strong>0.386</strong></td><td><strong>0.438</strong></td><td><strong>0.422</strong></td><td><strong>0.518</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Generation · In-domain comparison" hidden>
+          <table>
+            <thead>
+              <tr><th scope="col" rowspan="2">Model</th><th scope="colgroup" colspan="2">ERA5</th><th scope="colgroup" colspan="2">ERCOT</th><th scope="colgroup" colspan="2">City Bikes</th><th scope="colgroup" colspan="2">COVID Deaths</th><th scope="colgroup" colspan="2">Favorita Transactions</th></tr>
+              <tr><th scope="col">J-FTSD ↓</th><th scope="col">CTTP ↑</th><th scope="col">J-FTSD ↓</th><th scope="col">CTTP ↑</th><th scope="col">J-FTSD ↓</th><th scope="col">CTTP ↑</th><th scope="col">J-FTSD ↓</th><th scope="col">CTTP ↑</th><th scope="col">J-FTSD ↓</th><th scope="col">CTTP ↑</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">T2S</th><td>1.685</td><td>0.113</td><td>2.115</td><td>0.089</td><td>1.731</td><td>0.182</td><td>2.190</td><td>0.194</td><td>2.183</td><td>0.453</td></tr>
+              <tr><th scope="row">Bridge</th><td>1.581</td><td>0.417</td><td>1.650</td><td>0.414</td><td>1.078</td><td>0.322</td><td>2.092</td><td>0.530</td><td>2.125</td><td>0.540</td></tr>
+              <tr><th scope="row">VerbalTS</th><td><strong>1.169</strong></td><td>0.451</td><td><strong>1.439</strong></td><td>0.566</td><td><strong>0.860</strong></td><td>0.442</td><td>2.013</td><td>0.583</td><td>1.787</td><td>0.582</td></tr>
+              <tr><th scope="row">DiffuSETS</th><td>1.921</td><td>0.092</td><td>1.937</td><td>0.383</td><td>1.123</td><td>0.213</td><td>2.059</td><td>0.570</td><td>1.906</td><td>0.592</td></tr>
+              <tr><th scope="row">Text2Motion</th><td>1.789</td><td>0.116</td><td>1.763</td><td>0.343</td><td>1.192</td><td>0.261</td><td>2.227</td><td>0.427</td><td>2.094</td><td>0.477</td></tr>
+              <tr><th scope="row">ISIMUD</th><td>1.450</td><td><strong>0.622</strong></td><td>1.478</td><td><strong>0.598</strong></td><td>0.866</td><td><strong>0.544</strong></td><td><strong>1.981</strong></td><td><strong>0.602</strong></td><td><strong>1.741</strong></td><td><strong>0.638</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Captioning · In-domain comparison" hidden>
+          <table>
+            <thead>
+              <tr><th scope="col" rowspan="2">Model</th><th scope="colgroup" colspan="2">ERA5</th><th scope="colgroup" colspan="2">ERCOT</th><th scope="colgroup" colspan="2">City Bikes</th><th scope="colgroup" colspan="2">COVID Deaths</th><th scope="colgroup" colspan="2">Favorita Transactions</th></tr>
+              <tr><th scope="col">ROUGE-L ↑</th><th scope="col">CTTP ↑</th><th scope="col">ROUGE-L ↑</th><th scope="col">CTTP ↑</th><th scope="col">ROUGE-L ↑</th><th scope="col">CTTP ↑</th><th scope="col">ROUGE-L ↑</th><th scope="col">CTTP ↑</th><th scope="col">ROUGE-L ↑</th><th scope="col">CTTP ↑</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">TSLM</th><td>0.342</td><td>0.405</td><td>0.362</td><td>0.516</td><td>0.348</td><td>0.487</td><td>0.377</td><td>0.512</td><td>0.319</td><td>0.547</td></tr>
+              <tr><th scope="row">ChatTS</th><td>0.312</td><td>0.389</td><td>0.330</td><td>0.425</td><td>0.319</td><td>0.416</td><td>0.306</td><td>0.476</td><td>0.290</td><td>0.433</td></tr>
+              <tr><th scope="row">ChatTime</th><td>0.281</td><td>0.182</td><td>0.279</td><td>0.299</td><td>0.266</td><td>0.209</td><td>0.289</td><td>0.239</td><td>0.272</td><td>0.151</td></tr>
+              <tr><th scope="row">OpenTSLM</th><td>0.134</td><td>0.128</td><td>0.168</td><td>0.023</td><td>0.122</td><td>0.158</td><td>0.132</td><td>0.025</td><td>0.115</td><td>0.059</td></tr>
+              <tr><th scope="row">ISIMUD</th><td><strong>0.485</strong></td><td><strong>0.617</strong></td><td><strong>0.473</strong></td><td><strong>0.581</strong></td><td><strong>0.430</strong></td><td><strong>0.594</strong></td><td><strong>0.474</strong></td><td><strong>0.620</strong></td><td><strong>0.415</strong></td><td><strong>0.628</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note">Reported means. <strong>Bold</strong> marks the best score in each column. Lower J-FTSD indicates better distributional fidelity. Higher CTTP indicates closer text–signal alignment, and higher ROUGE-L indicates greater overlap with the reference caption.</p>
+      <p class="note">The setting selector refers to ISIMUD. Full-shot baselines trained on the target dataset; zero-shot models did not. In the in-domain comparison, all models saw the training split.</p>
+      <h3>Beyond the two training tasks</h3><p>The paper also tests few-shot generation, adaptation to time series question answering, and whether captions help language models forecast future values.</p>
+    </section>
+    <section class="wrap" id="cases">
+      <div class="label">05 / Case studies</div><h2>What changes with joint training?</h2>
+      <p class="lead">Compare two versions of ISIMUD given the same input. The orange model trained on just one task. The blue model learned to generate both signals and captions.</p>
+      <div class="filters case-filters" role="group" aria-label="Case study">
+        <button aria-pressed="true">Downward trend</button><button aria-pressed="false">Minimum location</button><button aria-pressed="false">Late shift</button><button aria-pressed="false">Extrema</button><button aria-pressed="false">Periodicity</button>
+      </div>
+      <div id="case-panels" aria-live="polite">
+        <figure><a href="assets/generation-1.webp"><img loading="lazy" src="assets/generation-1.webp" alt="Two generated series with dashed linear fits. The blue fit slopes down more steeply."></a>
+          <figcaption>Generation · Downward trend</figcaption><p>Both series oscillate, but the prompt asks for a strong decline. The dashed lines show how much more sharply the jointly trained model’s output falls.</p></figure>
+        <figure hidden><a href="assets/generation-2.webp"><img loading="lazy" src="assets/generation-2.webp" alt="The generation-only model places the minimum at step 26; the joint model places it at step 63."></a>
+          <figcaption>Generation · Minimum location</figcaption><p>The prompt asks for the lowest point in the middle. Joint training moves it from step 26 to step 63, almost exactly halfway through the 128-step series.</p></figure>
+        <figure hidden><a href="assets/generation-3.webp"><img loading="lazy" src="assets/generation-3.webp" alt="Shaded final thirds show a slight decline for generation alone and an upward shift with joint training."></a>
+          <figcaption>Generation · Late shift</figcaption><p>Look at the shaded final third. Only the jointly trained model produces the requested upward shift while keeping the earlier oscillations.</p></figure>
+        <figure hidden><a href="assets/caption-1.webp"><img loading="lazy" src="assets/caption-1.webp" alt="Input series with a maximum at step 64 and minimum at step 103, followed by two caption excerpts."></a>
+          <figcaption>Captioning · Extrema</figcaption><p>The highest peak comes near the middle and the lowest trough comes late. The captioning-only model reverses their order; the joint model gets both locations right.</p></figure>
+        <figure hidden><a href="assets/caption-2.webp"><img loading="lazy" src="assets/caption-2.webp" alt="Troughs recur about every 24 steps. Only the jointly trained model describes that cycle."></a>
+          <figcaption>Captioning · Periodicity</figcaption><p>The troughs vary in depth, but their spacing stays close to 24 steps. The single-task caption reports no clear periodicity, while the joint model identifies the cycle length.</p></figure>
+      </div>
+      <p class="note">From the paper’s appendix, “Effect of Joint Training on Semantic Fidelity.” Select a figure to see it at full size.</p>
+    </section>
+    <section id="citation"><div class="wrap">
+      <div class="section-head"><h2>Citation</h2><button id="copy" aria-live="polite">Copy BibTeX</button></div>
+      <pre id="bib">@inproceedings{gu2027isimud,
+  title     = {{ISIMUD}: A Unified Diffusion Model for Time Series Captioning and Generation},
+  author    = {Gu, Shuqi and Zhao, Yongxiang and Feng, Kun and Fang, Yuchen and Lu, Xingyu and Ma, Lintao and Ren, Kan},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=t6AXbabKFG}
+}</pre>
+      <footer><a href="../">← MLDI</a><a href="#top">Back to top ↑</a></footer>
+    </div></section>
+  </main>
+</body>
+</html>
